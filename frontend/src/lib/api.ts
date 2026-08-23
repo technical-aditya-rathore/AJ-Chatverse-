@@ -1,6 +1,8 @@
 import type { Conversation, RagDocument, User } from "../types";
 
-const BASE = `${(import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_API_URL ?? ""}/api`;
+const apiOrigin = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_API_URL
+  ?? "https://aj-chatverse-backend.onrender.com";
+const BASE = `${apiOrigin}/api`;
 
 function authHeaders(): Record<string, string> {
   const token = localStorage.getItem("token");

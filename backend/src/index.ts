@@ -7,8 +7,13 @@ import { chatRouter } from "./routes/chat.js";
 import { documentsRouter } from "./routes/documents.js";
 
 const app = express();
+const allowedOrigins = [
+  process.env.CORS_ORIGIN,
+  "http://localhost:5173",
+  "https://aj-chatverse.vercel.app",
+].filter((origin): origin is string => Boolean(origin));
 
-app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "15mb" })); // generous limit to allow base64 image attachments
 
 app.get("/", (_req, res) => res.json({ name: "ChatVerse API", status: "running", health: "/health" }));
