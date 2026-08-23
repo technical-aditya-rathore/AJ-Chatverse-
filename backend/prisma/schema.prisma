@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Swap to "postgresql" + DATABASE_URL for production deploys.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String?
+  googleId      String?        @unique
+  name          String?
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+  documents     Document[]
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename  String
+  mimeType  String
+  status    String   @default("processing") // processing | ready | failed
+  chunks    Chunk[]
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Chunk {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  content    String
+  // JSON-stringified float array (384-dim, all-MiniLM-L6-v2). SQLite has no native
+  // vector type, so similarity search is done in application code — fine at this
+  // scale; swap for pgvector/Pinecone if the corpus grows past a few thousand chunks.
+  embedding  String
+  chunkIndex Int
+
+  @@index([documentId])
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  title     String    @default("New chat")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // "user" | "assistant" | "system"
+  content        String
+  attachments    String? // JSON-stringified array of {name, type, url}
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
