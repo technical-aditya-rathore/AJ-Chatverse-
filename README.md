@@ -42,57 +42,7 @@ chatverse/
 3. Each chunk is embedded locally via `Xenova/all-MiniLM-L6-v2` (no external API call) and stored with the raw vector as JSON.
 4. Status flips to `ready`; the sidebar polls until it does. Future chat messages can now retrieve from it.
 
-## Running it locally
 
-### Backend
-```bash
-cd backend
-npm install
-cp .env.example .env        # add ANTHROPIC_API_KEY and GOOGLE_CLIENT_ID
-npx prisma migrate dev --name init
-npm run dev                 # http://localhost:4000
-```
-
-### Frontend
-```bash
-cd frontend
-npm install
-npm run dev                 # http://localhost:5173
-```
-
-To enable Google sign-in, create a Google OAuth 2.0 Web client, add `http://localhost:5173` as an authorized JavaScript origin, then set the same client ID as `GOOGLE_CLIENT_ID` in `backend/.env` and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`.
-
-The frontend proxies `/api/*` to the backend during development (see `vite.config.ts`).
-
-For a no-cost UI demonstration while Anthropic billing is unavailable, set `DEMO_MODE="true"` in `backend/.env` and restart the backend. This returns clearly labeled demo responses; it does not provide live AI generation.
-
-To use a local Ollama model instead, install Ollama from https://ollama.com/download, run `ollama pull llama3.2:3b`, then set `AI_PROVIDER="ollama"` in `backend/.env` and restart the backend. ChatVerse will stream responses from `http://127.0.0.1:11434` without an API key.
-
-## Deploying
-
-Deploy the `frontend` folder to Vercel and deploy the `backend` folder to Render or Railway. Vercel should use `npm run build` with output directory `dist`, and set `VITE_API_URL` to the deployed backend URL. The backend should use build command `npm run build`, start command `npm start`, and set `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `AI_PROVIDER="gemini"`, and `CORS_ORIGIN` to the Vercel URL.
-
-SQLite is suitable for local development but is not durable on most free cloud services. For production, use a hosted PostgreSQL database and change the Prisma datasource provider to `postgresql` before running migrations.
-
-> **Note**: the first time you upload a document, `@xenova/transformers` downloads the embedding model (~90MB) from Hugging Face and caches it locally. This needs outbound internet access on first run only.
-
-## Talking points for interviews
-
-- **Streaming implementation**: explain why SSE was chosen over WebSockets for this use case (one-directional, HTTP-friendly, simpler infra) and how the client parses the `data:` event chunks incrementally.
-- **The tool-use loop**: this is the part most portfolio projects skip. Be ready to explain why `stop_reason === "tool_use"` requires re-invoking the model with a `tool_result` message rather than treating the first tool call as the end of the turn, and why web search doesn't need this (it's a server-side tool Anthropic executes internally, so the model streams straight through to text).
-- **RAG design choices**: local embeddings (no second API dependency/cost) vs. an embeddings API; brute-force cosine similarity vs. a real vector index, and at what corpus size that stops being fine (a few thousand chunks) — good setup for a "how would you scale this" question.
-- **Schema design**: `User → Conversation → Message`, `Document → Chunk`, all with cascading deletes, and why titles are auto-derived from the first message rather than requiring user input.
-- **Security**: password hashing, JWT expiry, per-user data isolation enforced at the query level (`where: { userId: req.userId }` on every read) — including on RAG retrieval, so one user's documents never leak into another's answers.
-- **Trade-offs made for v1**: SQLite over Postgres (swap is a one-line config + `prisma migrate`), no rate limiting yet, single LLM provider (by choice, for this iteration) — good material for a "what would you add next" answer.
-
-## Roadmap (good next features to add and mention as future work)
-- Rate limiting per user
-- Message editing / regenerate response
-- Long-term user memory across conversations (facts remembered cross-thread, like RuNova's user memory)
-- Input/output safety guardrails (prompt injection detection, PII redaction)
-- Swap brute-force cosine similarity for a real vector index (pgvector/Pinecone/Qdrant) at scale
-- Multi-provider model gateway (Claude/GPT/Gemini toggle with fallback)
-- Deploy: backend on Render/Railway, frontend on Vercel, Postgres via Neon/Supabase
 
 
 @ Copyright Direct copy is not permitted .
