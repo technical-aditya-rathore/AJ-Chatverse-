@@ -28,6 +28,20 @@ button:active {
   transform: translateY(1px);
 }
 
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise-in {
+  animation: rise-in 420ms ease-out both;
+}
+
+.credit-line {
+  color: #f08a67;
+  text-shadow: 0 0 14px rgba(240, 138, 103, 0.55);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -50,4 +64,12 @@ button:active {
 
 .display-font {
   font-family: Georgia, "Times New Roman", serif;
+}
+
+@media (max-width: 640px) {
+  .markdown-body pre {
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+    font-size: 0.75rem;
+  }
 }

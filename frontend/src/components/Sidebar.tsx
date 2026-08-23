@@ -8,18 +8,21 @@ interface Props {
   onSelect: (id: string) => void;
   onNew: () => void;
   onDelete: (id: string) => void;
+  open?: boolean;
+  onClose?: () => void;
 }
 
-export function Sidebar({ conversations, activeId, onSelect, onNew, onDelete }: Props) {
+export function Sidebar({ conversations, activeId, onSelect, onNew, onDelete, open = true, onClose }: Props) {
   const { user, logout } = useAuth();
 
   return (
-    <aside className="flex h-full w-72 flex-col border-r border-surface-800 bg-surface-950 text-white">
+    <aside className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-30 flex w-[min(88vw,18rem)] flex-col border-r border-surface-800 bg-surface-950 text-white shadow-2xl transition-transform duration-300 md:static md:w-72 md:translate-x-0 md:shadow-none`}>
       <div className="flex items-center justify-between border-b border-surface-800 px-5 py-5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-600 text-sm font-bold tracking-tight text-white shadow-lg shadow-accent-600/20">
             AJ
           </div>
+          <button onClick={onClose} className="text-gray-500 hover:text-white md:hidden" aria-label="Close menu">×</button>
           <div>
             <p className="display-font text-lg leading-none">ChatVerse</p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-gray-500">Workspace</p>

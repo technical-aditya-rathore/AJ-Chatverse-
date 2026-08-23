@@ -8,9 +8,9 @@ export function MessageBubble({ message }: { message: Message }) {
   const isUser = message.role === "user";
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} px-4 py-2`}>
+    <div className={`rise-in flex ${isUser ? "justify-end" : "justify-start"} px-3 py-2 sm:px-4`}>
       <div
-        className={`max-w-2xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+        className={`max-w-[min(90%,42rem)] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
           isUser ? "bg-accent-600 text-white" : "bg-surface-800 text-gray-100"
         }`}
       >

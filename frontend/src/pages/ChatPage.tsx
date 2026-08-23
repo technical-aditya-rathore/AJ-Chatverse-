@@ -12,6 +12,7 @@ export function ChatPage() {
   const [streaming, setStreaming] = useState(false);
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -114,10 +115,14 @@ export function ChatPage() {
         onSelect={selectConversation}
         onNew={handleNewConversation}
         onDelete={handleDelete}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
+      {sidebarOpen && <button className="fixed inset-0 z-20 bg-black/60 md:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-surface-800 bg-surface-900/95 px-6 backdrop-blur">
+        <header className="flex min-h-16 items-center justify-between border-b border-surface-800 bg-surface-900/95 px-4 backdrop-blur sm:px-6">
+          <button onClick={() => setSidebarOpen(true)} className="mr-3 text-xl text-gray-400 md:hidden" aria-label="Open navigation">☰</button>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-500">Private AI workspace</p>
             <h1 className="display-font mt-1 text-lg text-gray-100">
@@ -132,7 +137,7 @@ export function ChatPage() {
 
         <div className="flex-1 overflow-y-auto bg-[radial-gradient(circle_at_top_right,rgba(220,101,68,0.08),transparent_32%)]">
           {messages.length === 0 ? (
-            <div className="mx-auto flex h-full max-w-3xl flex-col justify-center px-6 py-16">
+            <div className="rise-in mx-auto flex h-full max-w-3xl flex-col justify-center px-5 py-12 sm:px-6 sm:py-16">
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent-500">Good to see you</p>
               <h2 className="display-font mt-4 max-w-xl text-4xl leading-tight text-gray-100 sm:text-5xl">
                 What will we make sense of today?
@@ -157,11 +162,11 @@ export function ChatPage() {
             {activeTool === "calculator" ? "Calculating..." : activeTool === "get_weather" ? "Checking weather..." : `Using ${activeTool}...`}
           </p>
         )}
-        {error && <p className="px-4 text-sm text-red-400">{error}</p>}
+        {error && <p className="mx-4 mb-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
 
         <ChatInput onSend={handleSend} disabled={streaming} />
-        <footer className="border-t border-surface-800 bg-surface-950 px-4 py-2 text-center text-[10px] tracking-wide text-gray-600">
-          Copyright 2026 · Designed and developed by Aditya Kumar Jha
+        <footer className="border-t border-surface-800 bg-surface-950 px-4 py-3 text-center text-xs font-semibold tracking-wide text-gray-300">
+          <span className="credit-line">Copyright 2026 · Designed and developed by Aditya Kumar Jha</span>
         </footer>
       </main>
     </div>

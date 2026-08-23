@@ -37,7 +37,8 @@ export async function retrieveRelevantChunks(
     .map((c) => ({ content: c.content, filename: c.filename, score: cosineSimilarity(queryEmbedding, c.embedding) }))
     .sort((a: RetrievedChunk, b: RetrievedChunk) => b.score - a.score);
 
-  // Only return chunks that clear a minimum relevance bar, so unrelated documents
-  // don't pollute context on queries that have nothing to do with them.
-  return scored.filter((c: RetrievedChunk) => c.score > 0.3).slice(0, topK);
+  // Keep the best matches available. The model can judge whether the excerpts
+  // answer the question; a hard cutoff made short documents appear invisible.
+  const relevant = scored.filter((c: RetrievedChunk) => c.score > 0.15).slice(0, topK);
+  return relevant.length > 0 ? relevant : scored.slice(0, Math.min(2, topK));
 }
