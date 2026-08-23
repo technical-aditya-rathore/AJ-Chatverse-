@@ -68,6 +68,12 @@ For a no-cost UI demonstration while Anthropic billing is unavailable, set `DEMO
 
 To use a local Ollama model instead, install Ollama from https://ollama.com/download, run `ollama pull llama3.2:3b`, then set `AI_PROVIDER="ollama"` in `backend/.env` and restart the backend. ChatVerse will stream responses from `http://127.0.0.1:11434` without an API key.
 
+## Deploying
+
+Deploy the `frontend` folder to Vercel and deploy the `backend` folder to Render or Railway. Vercel should use `npm run build` with output directory `dist`, and set `VITE_API_URL` to the deployed backend URL. The backend should use build command `npm run build`, start command `npm start`, and set `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `AI_PROVIDER="gemini"`, and `CORS_ORIGIN` to the Vercel URL.
+
+SQLite is suitable for local development but is not durable on most free cloud services. For production, use a hosted PostgreSQL database and change the Prisma datasource provider to `postgresql` before running migrations.
+
 > **Note**: the first time you upload a document, `@xenova/transformers` downloads the embedding model (~90MB) from Hugging Face and caches it locally. This needs outbound internet access on first run only.
 
 ## Talking points for interviews
