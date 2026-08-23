@@ -93,3 +93,7 @@ SQLite is suitable for local development but is not durable on most free cloud s
 - Swap brute-force cosine similarity for a real vector index (pgvector/Pinecone/Qdrant) at scale
 - Multi-provider model gateway (Claude/GPT/Gemini toggle with fallback)
 - Deploy: backend on Render/Railway, frontend on Vercel, Postgres via Neon/Supabase
+
+
+@ Copyright Direct copy is not permitted .
+Owner :- Aditya Kumar Jha (Developer)
