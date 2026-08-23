@@ -11,6 +11,7 @@ const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json({ limit: "15mb" })); // generous limit to allow base64 image attachments
 
+app.get("/", (_req, res) => res.json({ name: "ChatVerse API", status: "running", health: "/health" }));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.use("/api/auth", authRouter);
