@@ -93,21 +93,33 @@ chatRouter.post("/", async (req: AuthedRequest, res) => {
   }
 
   if (provider === "gemini") {
-    const model = process.env.GEMINI_MODEL ?? "gemini-2.0-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(process.env.GEMINI_API_KEY!.trim())}`;
     const contents = [
       ...history.map((item) => ({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.content as string }] })),
       { role: "user", parts: [{ text: message }] },
     ];
-    const geminiResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents }),
-    });
+    const configuredModel = process.env.GEMINI_MODEL ?? "gemini-flash-latest";
+    const models = [...new Set([configuredModel, "gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-lite-latest"])]
+      .map((model) => model.replace(/^models\//, ""));
+    let geminiResponse: Response | null = null;
+    let lastDetail = "";
 
-    if (!geminiResponse.ok || !geminiResponse.body) {
-      const detail = await geminiResponse.text();
-      res.write(`data: ${JSON.stringify({ type: "error", message: `Gemini request failed. ${detail}` })}\n\n`);
+    for (const model of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(process.env.GEMINI_API_KEY!.trim())}`;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents }),
+      });
+      if (response.ok && response.body) {
+        geminiResponse = response;
+        break;
+      }
+      lastDetail = await response.text();
+      if (response.status !== 503 && response.status !== 429) break;
+    }
+
+    if (!geminiResponse?.body) {
+      res.write(`data: ${JSON.stringify({ type: "error", message: `Gemini request failed. ${lastDetail || "All configured models are temporarily unavailable."}` })}\n\n`);
       return res.end();
     }
 
