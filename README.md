@@ -2,7 +2,7 @@
 
 A full-stack, ChatGPT-style AI chat application — real-time streaming responses, persistent multi-session conversation history, authentication, and multimodal (image) input.
 
-## Why this project is portfolio-worthy
+
 
 It's not a wrapper around a single API call — it demonstrates:
 - **Real-time streaming** over Server-Sent Events (SSE), token-by-token, the same pattern production AI products use.
