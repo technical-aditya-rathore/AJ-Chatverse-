@@ -18,7 +18,7 @@ app.use(express.json({ limit: "15mb" })); // generous limit to allow base64 imag
 
 app.get("/", (_req, res) => res.json({ name: "ChatVerse API", status: "running", health: "/health" }));
 app.get("/health", (_req, res) => res.json({ ok: true }));
-
+app.get("/ping",(req,res)=>{res.status(200),json({message:"pong"})});
 app.use("/api/auth", authRouter);
 app.use("/api/conversations", conversationsRouter);
 app.use("/api/chat", chatRouter);
